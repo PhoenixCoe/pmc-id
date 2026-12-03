@@ -4,12 +4,15 @@ import { Choose, Create, Going, Off, Reset, SignIn } from './auth';
 import { Dashboard, TABS } from './dashboard';
 import { IdProvider, useHash, useId_ } from './state';
 import { whenToolkit } from './toolkit';
-import { fixOldHash } from '@/lib/route';
+import { fixOldHash, navigate, pathToKey } from '@/lib/route';
+import { readHandoff } from '@/lib/supabase';
 
 function Screen() {
   const { status, me, handoff, back, go, signOut } = useId_();
   const h = useHash();
   useEffect(() => { fixOldHash(); }, []);
+  /* Every PMC app starts at the account chooser. An app that opens the sign in card itself is sent to the chooser first, unless it already knows which account (a hint). */
+  useEffect(() => { const ask = readHandoff(); if (ask && !ask.hint && pathToKey(location.pathname) === 'signin') navigate('choose', true); }, []);
   useEffect(() => { if (new URLSearchParams(location.search).get('add') === '1') go('add'); }, [go]);
   const isTab = TABS.some((t) => t[0] === h);
   const m = /^create-([1-6])$/.exec(h);
