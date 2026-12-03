@@ -41,11 +41,11 @@ export function Choose() {
   return (
     <AuthCard title="Choose an account" onSubmit={() => undefined}>
       <h2>Use your PMC ID</h2><p className="lead">{handoff || back ? `to carry on to ${(handoff ?? back)!.name}` : 'one sign in for every PMC app'}</p>
-      <div ref={wrap} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(''); }} className="accs">
+      {rows.length ? <div ref={wrap} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(''); }} className="accs">
         {rows.map((a) => (
           <div className="acc-wrap" key={a.email}>
             <button className="acc" type="button" onClick={() => (a.now ? go(onward) : pickAccount(a.email))}>
-              <Av u={a} /><span className="who"><b>{a.name}</b><small>{a.email}</small></span>
+              <Av u={a} /><span className="who"><b>{a.name}</b><small>{a.now ? `${a.email} · Signed in` : a.email}</small></span>
             </button>
             <button className="more" type="button" aria-label={`More for ${a.email}`} aria-expanded={open === a.email} aria-haspopup="menu" onClick={() => setOpen(open === a.email ? '' : a.email)}><Ic n="more" /></button>
             <div className="more-pop" role="menu" hidden={open !== a.email}>
@@ -55,9 +55,9 @@ export function Choose() {
             </div>
           </div>
         ))}
-      </div>
-      <a className="another" href="/signin/" onClick={(e) => { if (me) { e.preventDefault(); void signOut('signin'); } else linkClick(e, 'signin'); }}><Ic n="plus" />Use another account</a>
-      <p className="or">or</p><p className="mid"><a className="textlink" href={keyToPath('create-1')} onClick={(e) => linkClick(e, 'create-1')}>Create a PMC ID</a></p>
+      </div> : null}
+      <a className="another" href="/signin/" onClick={(e) => { if (me) { e.preventDefault(); void signOut('signin'); } else linkClick(e, 'signin'); }}>{rows.length ? <><Ic n="plus" />Use another account</> : 'Sign in'}</a>
+      <p className="or">or</p><p className="mid"><a className="textlink" href={keyToPath('create-1')} onClick={(e) => { if (me) { e.preventDefault(); void signOut('create-1'); } else linkClick(e, 'create-1'); }}>Create a PMC ID</a></p>
     </AuthCard>
   );
 }

@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom';
 
-type Transition = { finished: Promise<void> };
+type Transition = { finished: Promise<void>; ready: Promise<void>; updateCallbackDone: Promise<void> };
 let running = 0;
 
 /**
@@ -18,5 +18,7 @@ export function morph(update: () => void, sameTitle = false): void {
   root.classList.add('vt'); root.classList.toggle('vt-same', sameTitle);
   const t = d.startViewTransition(() => { flushSync(update); });
   const end = () => { if (--running <= 0) { running = 0; root.classList.remove('vt', 'vt-same'); } };
+  /* A change made while another is still moving skips the old one. That is fine, so the skipped promises are answered quietly. */
+  t.ready.catch(() => undefined); t.updateCallbackDone.catch(() => undefined);
   t.finished.then(end, end);
 }

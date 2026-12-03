@@ -249,7 +249,7 @@ export function DataPage() {
     setBusy(true);
     try {
       await deleteMe(); wipeWallet(); forget(me.email);
-      await signOut('signin');
+      await signOut('choose');
     } catch (e) {
       const x = e as ApiError;
       fail('dm', /pro|plan/i.test(x.msg) ? 'You have a Pro plan. Cancel it in Coe (Plans, then Manage plan), then delete your PMC ID.' : x.status === 404 ? "Deleting isn't available right now. Try again later." : sayErr(e));
